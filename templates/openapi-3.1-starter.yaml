@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Example API
+  version: "1.0.0"
+  description: >-
+    Starter OpenAPI 3.1.0 document. It lints clean with @redocly/cli and shows
+    the conventions: bearer auth applied to authenticated operations, public
+    operations marked with an empty security array, error responses using one
+    JSON error schema, and all refs resolved inside this file.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.example.org
+    description: Production
+security:
+  - bearerAuth: []
+tags:
+  - name: Public
+    description: Unauthenticated example endpoints.
+  - name: Items
+    description: Authenticated example endpoints.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      description: Public health endpoint; no authentication required.
+      tags: [Public]
+      security: []
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /items/{id}:
+    get:
+      operationId: getItem
+      summary: Fetch one item
+      description: Example authenticated read that returns a typed object.
+      tags: [Items]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: The item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API key
+      description: Bearer API key sent as the Authorization header.
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      description: Resource identifier.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid request data.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid bearer API key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded; retry later.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      description: Error envelope.
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Human-readable error message.
+    Health:
+      type: object
+      description: Health response.
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          description: True when the service is healthy.
+    Item:
+      type: object
+      description: An example resource.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          description: Resource identifier.
+        name:
+          type: string
+          description: Display name.
